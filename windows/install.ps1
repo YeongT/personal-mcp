@@ -128,7 +128,7 @@ function Import-State {
 function Set-ServerAcl {
     param([hashtable]$Paths, [string]$Sid)
     foreach ($parent in @($layout.Root, $layout.StateRoot)) {
-        Invoke-Native 'icacls.exe' @($parent, '/grant', "*${Sid}:(RA,RC)", '/Q')
+        Invoke-Native 'icacls.exe' @($parent, '/grant', "*${Sid}:(RA,RC,S)", '/Q')
     }
     Invoke-Native 'icacls.exe' @($layout.App, '/grant', "*${Sid}:(OI)(CI)RX", '/Q')
     Invoke-Native 'icacls.exe' @($Paths.Logs, '/grant', "*${Sid}:(OI)(CI)M", '/Q')

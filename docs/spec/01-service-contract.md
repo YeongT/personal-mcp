@@ -71,16 +71,16 @@ Everything lives under one root, `%ProgramData%\personal-mcp` by default.
 
 | Path | Owner | Access |
 |---|---|---|
-| root | Administrators | Inheritance removed. Administrators and SYSTEM full control. Every service account gets read attributes and read permissions on this folder only |
+| root | Administrators | Inheritance removed. Administrators and SYSTEM full control. Every service account gets read attributes, read permissions and synchronize on this folder only |
 | `app` | Administrators | Adds read and execute for every service account. Holds `uv`, Python, environments, WinSW |
 | `logs\<id>` | Administrators | Adds modify for that server's account only |
-| `state` | Administrators | Inherits from root. Every service account gets read attributes and read permissions on this folder only |
+| `state` | Administrators | Inherits from root. Every service account gets read attributes, read permissions and synchronize on this folder only |
 | `state\<id>` and every item under it | that server's account | Inheritance removed on every item. That account, Administrators and SYSTEM full control |
 
 - No path under `app` grants write access to Everyone, Authenticated Users or Users. The installer reads the ACLs back and fails if one does
 - Each service runs as `NT SERVICE\<service>` with an unrestricted service SID. It has no password and no access to user profiles
 - `state\<id>` is owned by the service account with a protected DACL on every item. `mcp-email-server` refuses to read its configuration otherwise, because it rejects files that another principal owns or can write
-- `mcp-email-server` opens every directory on the path to its configuration to read its owner and DACL, so each service account needs those two rights on the root and on `state`
+- `mcp-email-server` opens every directory on the path to its configuration to read its owner and DACL, so each service account needs those rights on the root and on `state`. `CreateFile` always requests synchronize, so read attributes and read permissions alone are denied
 - `TEMP` and `TMP` point at `state\<id>\tmp`
 - WinSW wraps each server, restarts it 10 seconds after a failure and starts it automatically at boot
 
