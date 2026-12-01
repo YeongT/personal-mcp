@@ -1,0 +1,8 @@
+[project]
+name = "personal-mcp-email"
+version = "0.0.0"
+requires-python = "==3.12.*"
+dependencies = ["mcp-email-server==1.17.0"]
+
+[tool.uv]
+package = false

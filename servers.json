@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "servers": [
+    {
+      "id": "gmail",
+      "service": "personal-mcp-gmail",
+      "display_name": "Personal MCP (Gmail)",
+      "client_name": "google-gmail",
+      "project": "workspace-mcp",
+      "command": "workspace-mcp",
+      "args": ["--single-user", "--tools", "gmail", "--transport", "streamable-http"],
+      "port": 18100,
+      "env": {
+        "WORKSPACE_MCP_HOST": "127.0.0.1",
+        "WORKSPACE_MCP_PORT": "{port}",
+        "OAUTHLIB_INSECURE_TRANSPORT": "1",
+        "GOOGLE_CLIENT_SECRET_PATH": "{state}/client_secret.json",
+        "WORKSPACE_MCP_CREDENTIALS_DIR": "{state}/credentials",
+        "WORKSPACE_ATTACHMENT_DIR": "{state}/attachments",
+        "WORKSPACE_MCP_LOG_DIR": "{logs}"
+      },
+      "import": {
+        "client_secret.json": "~/.google-mcp/client_secret.json",
+        "credentials": "~/.google-mcp/creds-gmail"
+      }
+    },
+    {
+      "id": "calendar",
+      "service": "personal-mcp-calendar",
+      "display_name": "Personal MCP (Google Calendar)",
+      "client_name": "google-calendar",
+      "project": "workspace-mcp",
+      "command": "workspace-mcp",
+      "args": ["--single-user", "--tools", "calendar", "--transport", "streamable-http"],
+      "port": 18200,
+      "env": {
+        "WORKSPACE_MCP_HOST": "127.0.0.1",
+        "WORKSPACE_MCP_PORT": "{port}",
+        "OAUTHLIB_INSECURE_TRANSPORT": "1",
+        "GOOGLE_CLIENT_SECRET_PATH": "{state}/client_secret.json",
+        "WORKSPACE_MCP_CREDENTIALS_DIR": "{state}/credentials",
+        "WORKSPACE_ATTACHMENT_DIR": "{state}/attachments",
+        "WORKSPACE_MCP_LOG_DIR": "{logs}"
+      },
+      "import": {
+        "client_secret.json": "~/.google-mcp/client_secret.json",
+        "credentials": "~/.google-mcp/creds-calendar"
+      }
+    },
+    {
+      "id": "naver-mail",
+      "service": "personal-mcp-naver-mail",
+      "display_name": "Personal MCP (Naver Mail)",
+      "client_name": "naver-mail",
+      "project": "mcp-email-server",
+      "command": "mcp-email-server",
+      "args": ["streamable-http", "--host", "127.0.0.1", "--port", "{port}"],
+      "port": 9557,
+      "env": {
+        "MCP_EMAIL_SERVER_CONFIG_PATH": "{state}/config.toml"
+      },
+      "import": {
+        "config.toml": "~/.naver-mcp/config.toml"
+      }
+    }
+  ]
+}
