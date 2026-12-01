@@ -69,6 +69,15 @@ jobs:
           Get-ChildItem -Recurse -File "$env:ProgramData\personal-mcp\logs" -ErrorAction SilentlyContinue | ForEach-Object {
             "--- $($_.FullName)"; Get-Content -Tail 60 $_.FullName
           }
+          $root = "$env:ProgramData\personal-mcp"
+          foreach ($path in @($env:ProgramData, $root, "$root\state", "$root\state\naver-mail", "$root\state\naver-mail\config.toml")) {
+            "--- acl $path"; icacls $path
+          }
+          Invoke-WebRequest https://download.sysinternals.com/files/AccessChk.zip -OutFile "$env:RUNNER_TEMP\accesschk.zip" -UseBasicParsing
+          Expand-Archive "$env:RUNNER_TEMP\accesschk.zip" "$env:RUNNER_TEMP\accesschk"
+          foreach ($path in @($env:ProgramData, $root, "$root\state", "$root\state\naver-mail")) {
+            & "$env:RUNNER_TEMP\accesschk\accesschk64.exe" -accepteula -nobanner -d 'NT SERVICE\personal-mcp-naver-mail' $path
+          }
       - name: Uninstall
         run: |
           .\windows\uninstall.ps1 -Purge
