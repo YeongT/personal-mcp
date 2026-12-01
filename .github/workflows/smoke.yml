@@ -73,11 +73,19 @@ jobs:
           foreach ($path in @($env:ProgramData, $root, "$root\state", "$root\state\naver-mail", "$root\state\naver-mail\config.toml")) {
             "--- acl $path"; icacls $path
           }
-          Invoke-WebRequest https://download.sysinternals.com/files/AccessChk.zip -OutFile "$env:RUNNER_TEMP\accesschk.zip" -UseBasicParsing
-          Expand-Archive "$env:RUNNER_TEMP\accesschk.zip" "$env:RUNNER_TEMP\accesschk"
-          foreach ($path in @($env:ProgramData, $root, "$root\state", "$root\state\naver-mail")) {
-            & "$env:RUNNER_TEMP\accesschk\accesschk64.exe" -accepteula -nobanner -d 'NT SERVICE\personal-mcp-naver-mail' $path
-          }
+          $service = 'personal-mcp-naver-mail'
+          $xmlPath = "$root\app\services\$service.xml"
+          Stop-Service $service -ErrorAction SilentlyContinue
+          Copy-Item dev\diagnostics\chain_access.py "$root\state\naver-mail\tmp\chain_access.py"
+          $python = "$root\app\venvs\mcp-email-server\Scripts\python.exe"
+          $xml = [xml](Get-Content -Raw $xmlPath)
+          $xml.service.executable = $python
+          $xml.service.arguments = "$root\state\naver-mail\tmp\chain_access.py $root\state\naver-mail\config.toml"
+          $xml.service.onfailure.action = 'none'
+          $xml.Save($xmlPath)
+          Start-Service $service -ErrorAction SilentlyContinue
+          Start-Sleep -Seconds 15
+          Get-Content "$root\logs\naver-mail\$service.out.log", "$root\logs\naver-mail\$service.err.log" -Tail 40
       - name: Uninstall
         run: |
           .\windows\uninstall.ps1 -Purge
