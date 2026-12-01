@@ -40,7 +40,7 @@ function Install-Uv {
     return $target
 }
 
-function Install-Venvs {
+function Install-Environment {
     param([string]$Uv)
     $env:UV_PYTHON_INSTALL_DIR = Join-Path $layout.App 'python'
     $env:UV_PYTHON_PREFERENCE = 'only-managed'
@@ -110,12 +110,12 @@ function Register-Server {
 }
 
 function Import-State {
-    param($Server, [hashtable]$Paths)
+    param($Server, [hashtable]$Paths, [string]$FromHome)
     if (-not $Server.PSObject.Properties['import']) { return }
     foreach ($entry in $Server.import.PSObject.Properties) {
         $target = Join-Path $Paths.State $entry.Name
         if (Test-Path $target) { continue }
-        $origin = $entry.Value -replace '^~', $ImportHome -replace '/', '\'
+        $origin = $entry.Value -replace '^~', $FromHome -replace '/', '\'
         if (-not (Test-Path $origin)) {
             Write-Host "$($Server.id): $($entry.Name) missing, sign in or place it at $target"
             continue
@@ -125,8 +125,11 @@ function Import-State {
     }
 }
 
-function Set-Permissions {
-    param($Server, [hashtable]$Paths, [string]$Sid)
+function Set-ServerAcl {
+    param([hashtable]$Paths, [string]$Sid)
+    foreach ($parent in @($layout.Root, $layout.StateRoot)) {
+        Invoke-Native 'icacls.exe' @($parent, '/grant', "*${Sid}:(RA,RC)", '/Q')
+    }
     Invoke-Native 'icacls.exe' @($layout.App, '/grant', "*${Sid}:(OI)(CI)RX", '/Q')
     Invoke-Native 'icacls.exe' @($Paths.Logs, '/grant', "*${Sid}:(OI)(CI)M", '/Q')
     $dirGrants = @('/grant:r', "${AdminsSid}:(OI)(CI)F", "${SystemSid}:(OI)(CI)F", "*${Sid}:(OI)(CI)F")
@@ -150,22 +153,22 @@ try {
         Stop-Service -Name $server.service -ErrorAction SilentlyContinue
     }
     $uv = Install-Uv
-    Install-Venvs -Uv $uv
+    Install-Environment -Uv $uv
     $winsw = Install-WinSW
 
     foreach ($server in $Servers) {
-        $paths = Get-ServerPaths $server $layout
+        $paths = Get-ServerPath $server $layout
         foreach ($dir in @($paths.State, $paths.Logs)) { New-Item -ItemType Directory -Force -Path $dir | Out-Null }
         Write-ServiceXml $server $paths
         Register-Server $server $winsw
-        Import-State $server $paths
+        Import-State $server $paths $ImportHome
         New-Item -ItemType Directory -Force -Path $paths.Temp | Out-Null
-        Set-Permissions $server $paths (Get-ServiceSid $server.service)
+        Set-ServerAcl $paths (Get-ServiceSid $server.service)
     }
 
     Assert-NoBroadWrite @($layout.Root, $layout.App, $layout.Services)
     foreach ($server in $Servers) { Start-Service -Name $server.service }
-    if (-not (Test-Servers -Servers $Servers -TimeoutSeconds $TimeoutSeconds)) { exit 1 }
+    if (-not (Test-Deployment -Servers $Servers -TimeoutSeconds $TimeoutSeconds)) { exit 1 }
 }
 finally {
     Remove-Item -Recurse -Force -Path $work -ErrorAction SilentlyContinue

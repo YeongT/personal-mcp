@@ -64,6 +64,6 @@ jobs:
       - name: PowerShell scripts
         run: |
           Install-Module PSScriptAnalyzer -RequiredVersion 1.24.0 -Scope CurrentUser -Force
-          $findings = Invoke-ScriptAnalyzer -Path windows -Severity Warning, Error -ExcludeRule PSAvoidUsingWriteHost
+          $findings = Invoke-ScriptAnalyzer -Path windows -Settings PSScriptAnalyzerSettings.psd1
           $findings | Format-Table -AutoSize RuleName, ScriptName, Line, Message | Out-String -Width 200
           if ($findings) { exit 1 }

@@ -28,7 +28,7 @@ function Get-Layout {
     }
 }
 
-function Get-ServerPaths {
+function Get-ServerPath {
     param($Server, [hashtable]$Layout)
     $state = Join-Path $Layout.StateRoot $Server.id
     return @{
@@ -89,7 +89,7 @@ function Test-Endpoint {
     }
 }
 
-function Test-Servers {
+function Test-Deployment {
     param($Servers, [int]$TimeoutSeconds)
     $deadline = (Get-Date).AddSeconds($TimeoutSeconds)
     $healthy = $true
