@@ -65,8 +65,6 @@ Servers that share a `project` share one environment.
 
 ### Windows layout
 
-The Windows installer has not completed a run on any machine yet. Everything below is its intended contract until the install smoke workflow passes.
-
 Everything lives under one root, `%ProgramData%\personal-mcp` by default.
 
 | Path | Owner | Access |
