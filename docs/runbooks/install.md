@@ -1,4 +1,4 @@
-# Install, Upgrade And Remove
+# 설치 · 업그레이드 · 제거
 
 | Field | Value |
 |-------|-------|
@@ -6,78 +6,80 @@
 | Audience | operators |
 | Status | active |
 | Source of truth | this document |
-| Last reviewed | 2026-12-01 |
+| Last reviewed | 2026-12-02 |
 
 ## Purpose
 
-Install the personal MCP services on one machine, upgrade them to a newer release, or remove them. Upgrading is the install procedure run from the newer release.
+한 기계에 개인 MCP 서비스를 설치하거나, 새 릴리스로 올리거나, 지운다. 업그레이드는 새 릴리스에서 설치 절차를 그대로 다시 밟는 것이다.
 
 ## Preconditions
 
-- Linux x86_64 with a running systemd user session, or Windows x64
-- Network access to `github.com` and `pypi.org`
-- Linux: `curl`, `tar`, `sha256sum`, `systemctl`
-- Windows: an elevated PowerShell. Windows PowerShell 5.1 is enough
-- No other process listens on the manifest ports. Stop any older copy of these servers first, including per-session copies that clients start themselves
-- On WSL, the Windows host and WSL are separate machines for this purpose. Each runs its own install
+- systemd 사용자 세션이 도는 Linux x86_64, 또는 Windows x64
+- `github.com` 과 `pypi.org` 에 접속할 수 있어야 한다
+- Linux 에는 `curl` · `tar` · `sha256sum` · `systemctl` 이 있어야 한다
+- Windows 는 관리자 PowerShell 에서 실행한다. Windows PowerShell 5.1 이면 된다
+- 매니페스트의 포트를 다른 프로세스가 잡고 있으면 안 된다. 예전에 쓰던 같은 서버가 있으면 먼저 멈춘다. 클라이언트가 세션마다 직접 띄우는 서버도 여기 포함된다
+- WSL 이 있는 Windows PC 는 WSL 에만 설치한다. Windows 클라이언트는 WSL 의 localhost 중계로 같은 주소에 붙는다. Windows 에도 설치하면 포트가 겹쳐 실패한다
 
 ## Inputs And Access
 
-| Input | Default | Override |
+| 입력 | 기본 위치 | 바꾸는 법 |
 |---|---|---|
-| Google OAuth client | `~/.google-mcp/client_secret.json` | Import home |
-| Gmail tokens | `~/.google-mcp/creds-gmail` | Import home |
-| Calendar tokens | `~/.google-mcp/creds-calendar` | Import home |
-| Naver account | `~/.naver-mcp/config.toml` | Import home |
-| Import home | invoking user's home | `PERSONAL_MCP_IMPORT_HOME` on Linux, `-ImportHome` on Windows |
-| Windows root | `%ProgramData%\personal-mcp` | `-Root` |
+| Google OAuth 클라이언트 | `~/.google-mcp/client_secret.json` | 가져오기 기준 폴더 |
+| Gmail 토큰 | `~/.google-mcp/creds-gmail` | 가져오기 기준 폴더 |
+| Calendar 토큰 | `~/.google-mcp/creds-calendar` | 가져오기 기준 폴더 |
+| 네이버 계정 설정 | `~/.naver-mcp/config.toml` | 가져오기 기준 폴더 |
+| 가져오기 기준 폴더 | 설치를 실행한 사용자의 홈 | Linux 는 `PERSONAL_MCP_IMPORT_HOME`, Windows 는 `-ImportHome` |
+| Windows 루트 | `%ProgramData%\personal-mcp` | `-Root` |
 
-Inputs are read only on the first install of each server. Later runs keep the state the server already has.
+입력은 서버마다 첫 설치 때만 읽는다. 그 뒤로는 서버가 이미 가진 상태를 그대로 쓴다.
 
 ## Procedure
 
 ### Linux
 
-1. Download `personal-mcp-<version>.tar.gz` and `SHA256SUMS` from the release, then check the archive: `sha256sum -c --ignore-missing SHA256SUMS`
-2. Extract it and run `./linux/install.sh` from the extracted directory as your normal user, without `sudo`
-3. Read the final lines. Each server prints `ok` with its endpoint, or `FAIL` with the reason
+1. 릴리스에서 `personal-mcp-<version>.tar.gz` 와 `SHA256SUMS` 를 받고 압축 파일을 검사한다: `sha256sum -c --ignore-missing SHA256SUMS`
+2. 압축을 풀고 푼 폴더에서 `./linux/install.sh` 를 실행한다. `sudo` 없이 평소 계정으로 실행한다
+3. 마지막 줄들을 읽는다. 서버마다 주소와 함께 `ok` 가 찍히거나, `FAIL` 과 이유가 찍힌다
 
 ### Windows
 
-1. Download `personal-mcp-<version>.zip` and `SHA256SUMS`, then compare `Get-FileHash .\personal-mcp-<version>.zip` with the matching line
-2. Extract it and open an elevated PowerShell in the extracted directory
-3. Run `powershell -NoProfile -ExecutionPolicy Bypass -File .\windows\install.ps1`
-4. Read the final lines as on Linux
+1. `personal-mcp-<version>.zip` 과 `SHA256SUMS` 를 받는다. `Get-FileHash .\personal-mcp-<version>.zip` 의 값을 `SHA256SUMS` 의 해당 줄과 비교한다
+2. 압축을 풀고 푼 폴더에서 관리자 PowerShell 을 연다
+3. `powershell -NoProfile -ExecutionPolicy Bypass -File .\windows\install.ps1` 을 실행한다
+4. Linux 와 같은 방식으로 마지막 줄들을 읽는다
 
-### After the first install
+### 첫 설치 뒤
 
-1. Point clients at the endpoints: [client-setup.md](client-setup.md)
-2. Sign in to any server that reported missing state: [google-oauth.md](google-oauth.md) for Google. For Naver, place `config.toml` in the reported state directory and rerun the installer
-3. Once every client works through the endpoints, delete the original credential copies under the import home. The installer copied them and never reads them again
+1. 클라이언트를 주소에 연결한다: [client-setup.md](client-setup.md)
+2. 상태가 없다고 나온 서버는 로그인한다. Google 은 [google-oauth.md](google-oauth.md) 를 따른다. 네이버는 출력에 나온 상태 폴더에 `config.toml` 을 넣고 설치를 다시 실행한다
+3. 모든 클라이언트가 주소로 잘 붙으면, 가져오기 기준 폴더의 원본 자격증명을 지운다. 설치 스크립트가 이미 복사해 갔고 다시는 읽지 않는다
+4. WSL 이 있는 Windows PC 라면, Windows 에 로그인할 때 배포판을 깨우는 예약 작업을 둔다. 동작은 `wsl.exe -d <배포판> --exec /bin/true` 하나면 되고 관리자 권한은 필요 없다. WSL 에 `loginctl enable-linger` 가 켜져 있어야 배포판이 뜰 때 사용자 유닛도 같이 뜬다
 
 ## Verification
 
-- Linux: `systemctl --user status 'personal-mcp-*'` shows every unit `active (running)`
-- Windows: `Get-Service personal-mcp-*` shows every service `Running`
-- A client lists the server's tools and can call a read-only tool such as listing mail folders or calendars
+- Linux: `systemctl --user status 'personal-mcp-*'` 에서 모든 유닛이 `active (running)` 이다
+- Windows: `Get-Service personal-mcp-*` 에서 모든 서비스가 `Running` 이다
+- 클라이언트에서 서버의 도구 목록이 보이고 메일 폴더 목록이나 캘린더 목록처럼 읽기만 하는 도구를 불러 결과를 받는다
 
 ## Rollback
 
-To return to the previous release, run the installer from the previous release archive. State is kept across versions.
+이전 릴리스로 돌아가려면 이전 릴리스 압축 파일에서 설치 스크립트를 실행한다. 상태는 버전이 바뀌어도 남는다.
 
-To remove the services:
+서비스를 지우려면:
 
-1. Linux: `./linux/uninstall.sh`. Windows, elevated: `.\windows\uninstall.ps1`
-2. Revert the client entries to whatever they used before
-3. **Destructive:** adding `--purge` on Linux or `-Purge` on Windows also deletes the state directories, which hold the only refreshed copy of each token and the Naver password. Confirm the originals still exist before purging
+1. Linux 는 `./linux/uninstall.sh`, Windows 는 관리자 PowerShell 에서 `.\windows\uninstall.ps1` 을 실행한다
+2. 클라이언트 항목을 예전 설정으로 되돌린다
+3. **되돌릴 수 없음:** Linux 의 `--purge`, Windows 의 `-Purge` 를 붙이면 상태 폴더까지 지운다. 상태 폴더에는 갱신된 토큰과 네이버 비밀번호가 들어 있고 다른 곳에 사본이 없을 수 있다. 지우기 전에 원본이 남아 있는지 확인한다
 
 ## Failure Modes
 
-| Symptom | Cause | Action |
+| 증상 | 원인 | 조치 |
 |---|---|---|
-| `FAIL ... not listening` | The server crashed at start, or another process holds the port | Read the server log in the log directory. Find the port holder with `ss -ltnp` or `Get-NetTCPConnection -LocalPort <port>` |
-| `FAIL ... listening beyond 127.0.0.1` | A changed upstream default or a manual override in `env` | Restore the bind host in `servers.json` and rerun |
-| `uv checksum mismatch` | Corrupted download or a tampered asset | Rerun. If it repeats, do not edit the checksum; report it |
-| `systemd user session is not running` | Non-login shell on a host without lingering | `loginctl enable-linger $USER`, then log in again |
-| Naver server exits with a DACL or ownership error on Windows | State files were edited or replaced from a non-elevated session | Rerun the installer; it resets ownership and ACLs |
-| Google tools answer with an auth URL | No token or a revoked token | [google-oauth.md](google-oauth.md) |
+| `FAIL ... not listening` | 서버가 시작하다 죽었거나, 다른 프로세스가 포트를 잡고 있다 | 로그 폴더의 서버 로그를 본다. 포트를 잡은 프로세스는 `ss -ltnp` 나 `Get-NetTCPConnection -LocalPort <port>` 로 찾는다 |
+| Windows 에서 세 포트를 모두 `wslrelay` 가 잡고 있다 | WSL 에 이미 설치돼 있다 | Windows 설치를 멈추고 WSL 설치를 같이 쓴다 |
+| `FAIL ... listening beyond 127.0.0.1` | 업스트림 기본값이 바뀌었거나, `env` 를 손으로 바꿨다 | `servers.json` 의 바인딩 주소를 되돌리고 다시 설치한다 |
+| `uv checksum mismatch` | 내려받다 깨졌거나, 파일이 바뀌었다 | 다시 실행한다. 계속 나오면 체크섬을 고치지 말고 알린다 |
+| `systemd user session is not running` | lingering 이 꺼진 기계에서 로그인 셸이 아닌 곳에서 실행했다 | `loginctl enable-linger $USER` 후 다시 로그인한다 |
+| Windows 에서 네이버 서버가 DACL 이나 소유자 오류로 끝난다 | 관리자 권한 없이 상태 파일을 고치거나 바꿨다 | 설치를 다시 실행한다. 소유자와 ACL 을 다시 맞춘다 |
+| Google 도구가 인증 URL 을 돌려준다 | 토큰이 없거나 취소됐다 | [google-oauth.md](google-oauth.md) |

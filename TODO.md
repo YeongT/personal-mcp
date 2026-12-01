@@ -2,26 +2,9 @@
 
 ## Priority
 
-### High
+### 개발
 
-- [ ] **Windows host install**: run the installer on the maintainer's Windows host and switch its Claude Code, opencode and Codex entries to the endpoints
-  - Scope: ops
-  - Done when: every client on the host lists the three servers' tools from a new session
-
-### Medium
-
-- [ ] **First release**: tag `v0.1.0`
-  - Done when: the release lists the zip, the tarball and `SHA256SUMS`
-- [ ] **Skip push checks on tags**: the release workflow reruns CI even when the tagged commit already passed it on `master`
-  - Done when: the release run skips the CI jobs for a commit with a green `CI` run and still runs the install smoke
-
-### Low
-
-- [ ] **arm64**: installers reject anything but x86_64
-  - Done when: Linux and Windows arm64 assets are pinned in `toolchain.json` and covered by the smoke workflow
-
----
-
-## Notes
-
-- **Playwright**: stays outside this repository. It is a general browser tool without a personal account
+- [ ] **첫 릴리스**: `v0.1.0` 태그를 민다
+  - 완료 기준: Release 에 zip · tar.gz · `SHA256SUMS` 세 파일이 올라간다
+- [ ] **태그에서 push 검사 건너뛰기**: 태그가 가리키는 커밋이 `master` 에서 이미 CI 를 통과했어도 릴리스 워크플로가 CI 를 다시 돌린다
+  - 완료 기준: 초록 `CI` 기록이 있는 커밋이면 CI job 을 건너뛰고, 설치 스모크는 그대로 돈다
