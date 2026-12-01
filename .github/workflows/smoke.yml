@@ -1,0 +1,75 @@
+name: Install smoke
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Start the systemd user session
+        run: |
+          sudo loginctl enable-linger "$USER"
+          uid="$(id -u)"
+          for _ in $(seq 30); do [ -S "/run/user/$uid/bus" ] && break; sleep 1; done
+          echo "XDG_RUNTIME_DIR=/run/user/$uid" >> "$GITHUB_ENV"
+          echo "DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$uid/bus" >> "$GITHUB_ENV"
+      - name: Place fixture credentials
+        run: |
+          install -d -m 0700 "$RUNNER_TEMP/home/.naver-mcp"
+          install -m 0600 dev/fixtures/naver-config.toml "$RUNNER_TEMP/home/.naver-mcp/config.toml"
+      - name: Install
+        env:
+          PERSONAL_MCP_IMPORT_HOME: ${{ runner.temp }}/home
+        run: ./linux/install.sh
+      - name: Install again
+        run: ./linux/install.sh
+      - name: Service logs
+        if: failure()
+        run: journalctl --user --no-pager -n 200 -u 'personal-mcp-*'
+      - name: Uninstall
+        run: |
+          ./linux/uninstall.sh --purge
+          if ls "$HOME/.config/systemd/user"/personal-mcp-*.service 2>/dev/null; then
+            echo "::error::uninstall left unit files behind"
+            exit 1
+          fi
+
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Place fixture credentials
+        run: |
+          $dir = Join-Path $env:RUNNER_TEMP 'home\.naver-mcp'
+          New-Item -ItemType Directory -Force -Path $dir | Out-Null
+          Copy-Item dev\fixtures\naver-config.toml (Join-Path $dir 'config.toml')
+      - name: Install
+        run: .\windows\install.ps1 -ImportHome (Join-Path $env:RUNNER_TEMP 'home')
+      - name: Install again
+        run: .\windows\install.ps1 -ImportHome (Join-Path $env:RUNNER_TEMP 'home')
+      - name: Service logs
+        if: failure()
+        run: |
+          Get-Service personal-mcp-* | Format-Table -AutoSize Name, Status, StartType
+          Get-ChildItem -Recurse -File "$env:ProgramData\personal-mcp\logs" -ErrorAction SilentlyContinue | ForEach-Object {
+            "--- $($_.FullName)"; Get-Content -Tail 60 $_.FullName
+          }
+      - name: Uninstall
+        run: |
+          .\windows\uninstall.ps1 -Purge
+          if (Get-Service personal-mcp-* -ErrorAction SilentlyContinue) { throw 'uninstall left services behind' }

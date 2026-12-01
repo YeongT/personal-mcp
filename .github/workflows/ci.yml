@@ -1,0 +1,69 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_call' }}
+
+jobs:
+  lint-linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      - name: Shell scripts
+        run: shellcheck -x -P SCRIPTDIR/.. linux/*.sh
+      - name: Python
+        run: uvx ruff check linux
+      - name: Manifests
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, re, sys
+          servers = json.loads(pathlib.Path("servers.json").read_text())["servers"]
+          json.loads(pathlib.Path("toolchain.json").read_text())
+          projects = {p.name for p in pathlib.Path("servers").iterdir() if p.is_dir()}
+          errors = []
+          for key in ("id", "service", "port", "client_name"):
+              values = [s[key] for s in servers]
+              if len(values) != len(set(values)):
+                  errors.append(f"duplicate {key} in servers.json")
+          errors += [f"{s['id']}: servers/{s['project']} is missing" for s in servers if s["project"] not in projects]
+          if not re.fullmatch(r"\d+\.\d+\.\d+", pathlib.Path("VERSION").read_text().strip()):
+              errors.append("VERSION is not X.Y.Z")
+          for error in errors:
+              print(f"::error::{error}")
+          sys.exit(1 if errors else 0)
+          PY
+      - name: Lock files match pyproject
+        run: |
+          for project in servers/*/; do
+            uv lock --check --project "$project"
+          done
+
+  lint-windows:
+    runs-on: windows-2025
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: PowerShell scripts
+        run: |
+          Install-Module PSScriptAnalyzer -RequiredVersion 1.24.0 -Scope CurrentUser -Force
+          $findings = Invoke-ScriptAnalyzer -Path windows -Severity Warning, Error -ExcludeRule PSAvoidUsingWriteHost
+          $findings | Format-Table -AutoSize RuleName, ScriptName, Line, Message | Out-String -Width 200
+          if ($findings) { exit 1 }

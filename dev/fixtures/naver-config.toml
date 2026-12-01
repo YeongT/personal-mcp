@@ -1,0 +1,25 @@
+[[emails]]
+account_name = "fixture"
+description = "CI fixture account"
+full_name = "Fixture"
+email_address = "fixture@example.invalid"
+save_to_sent = false
+sent_folder_name = "Sent"
+
+[emails.incoming]
+user_name = "fixture"
+password = "not-a-secret"
+host = "imap.example.invalid"
+port = 993
+use_ssl = true
+start_ssl = false
+verify_ssl = true
+
+[emails.outgoing]
+user_name = "fixture"
+password = "not-a-secret"
+host = "smtp.example.invalid"
+port = 465
+use_ssl = true
+start_ssl = false
+verify_ssl = true
