@@ -1,0 +1,13 @@
+.claude/
+.codex/
+.venv/
+__pycache__/
+dist/
+.env
+.env.*
+.envrc
+!.env*.example
+*.local.md
+docs/design-rationale/
+client_secret*.json
+credentials/
