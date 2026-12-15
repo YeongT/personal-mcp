@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = "==3.12.*"
 
 [[package]]
@@ -416,7 +416,7 @@ cli = [
 
 [[package]]
 name = "mcp-email-server"
-version = "1.17.0"
+version = "1.20.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aioimaplib" },
@@ -438,9 +438,9 @@ dependencies = [
     { name = "tzdata", marker = "sys_platform == 'win32'" },
     { name = "uvicorn" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/01/08/d7cdfdfaa44f1e1078cf798e233f412227d2c30f13c30c60ad68b7b22a55/mcp_email_server-1.17.0.tar.gz", hash = "sha256:6090c9b984c28c524e1b8d9d0d0b293117b6625bf87f4d799d5dc0fc9edf7f2d", size = 962459, upload-time = "2026-11-30T03:42:54.704Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/81/12/62c46acae916c3ddeac0d4fccba2d2497cfd3abe2fb5913a36441209e6de/mcp_email_server-1.20.1.tar.gz", hash = "sha256:c6c3ece5d750df77ac2b7acfba82e83f53be14a94be32ead703dc451f584e723", size = 1004718, upload-time = "2026-12-10T03:26:14.86Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/76/b9/6792220b2db9ed4ad3931d355be9445ad344ff06525f313458093babb0d3/mcp_email_server-1.17.0-py3-none-any.whl", hash = "sha256:521d9a57b1cc03ce3f6cb0137148034d172a3cad2eec5687274b339d2ab859e7", size = 328529, upload-time = "2026-11-30T03:42:53.129Z" },
+    { url = "https://files.pythonhosted.org/packages/de/2c/11b6f9da73c155efeaf87d17875e38bd3755c8d4a277e42637e324c63570/mcp_email_server-1.20.1-py3-none-any.whl", hash = "sha256:a6646c514e6a04d5f0e33c0f84840eb4eabac5ecdebf9400d805fb6a16ad367c", size = 337118, upload-time = "2026-12-10T03:26:13.433Z" },
 ]
 
 [[package]]
@@ -470,7 +470,7 @@ dependencies = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "mcp-email-server", specifier = "==1.17.0" }]
+requires-dist = [{ name = "mcp-email-server", specifier = "==1.20.1" }]
 
 [[package]]
 name = "pycparser"
