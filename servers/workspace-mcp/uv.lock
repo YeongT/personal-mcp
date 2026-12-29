@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = "==3.12.*"
 
 [[package]]
@@ -739,7 +739,7 @@ dependencies = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "workspace-mcp", specifier = "==2.8.0" }]
+requires-dist = [{ name = "workspace-mcp", specifier = "==2.11.0" }]
 
 [[package]]
 name = "platformdirs"
@@ -1269,7 +1269,7 @@ wheels = [
 
 [[package]]
 name = "workspace-mcp"
-version = "2.8.0"
+version = "2.11.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "cryptography" },
@@ -1291,7 +1291,7 @@ dependencies = [
     { name = "tzdata" },
     { name = "urllib3" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/f7/32/5a0a631d2b7c3a6e421060884162774e716b497826a9a602435a94929d49/workspace_mcp-2.8.0.tar.gz", hash = "sha256:b03180571395c6fd90489c9a9288f1fc6806fe9060cbb49dd90e409809dbe3e8", size = 620699, upload-time = "2026-11-29T19:26:50.122Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/95/68/88df5b999ca42b008fac72cace6ef7e5f3e43fc84e525210548997f404d2/workspace_mcp-2.11.0.tar.gz", hash = "sha256:fcd41ade76add2a1583e04d5c12847974e5ac05fb8e45f7d55e9afe7641e3fd9", size = 641442, upload-time = "2026-12-22T22:01:31.643Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/d7/0c/06411c9220da953c2be4e2c7e5cf84a56e6f8a6457c63bad10a619a36d49/workspace_mcp-2.8.0-py3-none-any.whl", hash = "sha256:11ba1c1e8f06f6106d2f19c0dbb8e0ed97689c4e37d252b3cda2f6a9b681659c", size = 605388, upload-time = "2026-11-29T19:26:48.613Z" },
+    { url = "https://files.pythonhosted.org/packages/1b/d9/33cb2d9611b4ec028a6eecc8641701cacaeea304cb6b92562b084aace7da/workspace_mcp-2.11.0-py3-none-any.whl", hash = "sha256:80dd3ea9e9c1b93dcb760264aebb0c48574a7e21c2485f75c54e429601510342", size = 625584, upload-time = "2026-12-22T22:01:30.37Z" },
 ]
